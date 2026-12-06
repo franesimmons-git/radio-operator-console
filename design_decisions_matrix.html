@@ -5,25 +5,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Design Decisions &amp; Evidence — Radio Operator Console</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+            sans: ['"Segoe UI"', 'Calibri', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['"SFMono-Regular"', 'Consolas', '"Liberation Mono"', 'Menlo', 'monospace'],
           },
           colors: {
             deep: '#253141',
+            inkdark: '#1C1F26',
             indigo: '#4B67D6',
+            indigodark: '#37479C',
             vibblue: '#4392F1',
             cyan: '#00B4D8',
+            focusring: '#0A6FA0',
             corpblue: '#3A86FF',
             skytint: '#70A1FF',
             mint: '#A8DADC',
+            uiborder: '#5E7F88',
             oceanslate: '#2A6F97',
             steel: '#61A5C2',
             icetint: '#F2F6FA',
@@ -71,7 +73,7 @@
       }
       body {
         background: #ffffff !important;
-        color: #0f172a !important;
+        color: #1C1F26 !important;
       }
       #panel-matrix[hidden],
       #panel-references[hidden] {
@@ -86,12 +88,12 @@
     }
   </style>
 </head>
-<body class="bg-icetint text-deep dark:bg-[#0F1722] dark:text-[#F1F6FA] antialiased selection:bg-mint selection:text-deep dark:selection:bg-oceanslate dark:selection:text-white">
+<body class="bg-icetint text-inkdark dark:bg-[#0F1722] dark:text-[#F1F6FA] antialiased selection:bg-mint selection:text-deep dark:selection:bg-oceanslate dark:selection:text-white">
   <div id="matrix-app" class="min-h-screen w-full px-4 py-6 sm:px-6 lg:px-10">
     <div class="mx-auto max-w-6xl">
 
       <!-- Top Header & Controls -->
-      <header class="rounded-2xl bg-deep text-white shadow-md ring-1 ring-white/10 p-5 sm:p-7">
+      <header class="rounded-md bg-deep text-white shadow-md ring-1 ring-mint/60 p-5 sm:p-7">
         <div class="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
           <div class="space-y-2 max-w-3xl">
             <div class="inline-flex items-center gap-2 rounded-full bg-amberwarm/15 border border-amberwarm/50 px-3 py-1 text-xs font-semibold tracking-wide text-amberwarm">
@@ -100,7 +102,7 @@
               <span aria-hidden="true">·</span>
               <span>Instructional Design Case Study</span>
             </div>
-            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">
+            <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
               Design Decisions &amp; Evidence Matrix
             </h1>
             <p class="text-sm sm:text-base text-[#E6EFF7] leading-relaxed">
@@ -113,7 +115,7 @@
             <button
               type="button"
               id="toggle-all-details"
-              class="rounded-xl bg-white/10 hover:bg-white/15 active:bg-white/20 disabled:opacity-40 disabled:pointer-events-none px-3.5 py-2.5 text-sm font-medium text-white border border-white/15 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-mint"
+              class="rounded-[3px] bg-white/10 hover:bg-white/15 active:bg-white/20 disabled:opacity-40 disabled:pointer-events-none px-3.5 py-2.5 text-sm font-medium text-white border border-mint/60 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan"
               aria-expanded="false"
             >
               Expand all implementation notes
@@ -121,7 +123,7 @@
             <button
               type="button"
               id="theme-toggle"
-              class="rounded-xl bg-mint text-deep hover:bg-[#BCE4E6] active:bg-mint px-3.5 py-2.5 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              class="rounded-[3px] bg-indigo hover:bg-indigodark active:bg-indigodark text-white px-3.5 py-2.5 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan"
               aria-label="Toggle color theme"
             >
               <span id="theme-label">Dark mode</span>
@@ -139,7 +141,7 @@
               aria-selected="true"
               aria-controls="panel-matrix"
               tabindex="0"
-              class="rounded-xl bg-mint text-deep px-4 py-2 text-sm font-semibold shadow-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              class="rounded-[3px] bg-indigo text-white px-4 py-2 text-sm font-semibold shadow-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan"
             >
               Design Decisions
             </button>
@@ -150,13 +152,13 @@
               aria-selected="false"
               aria-controls="panel-references"
               tabindex="-1"
-              class="rounded-xl bg-white/10 hover:bg-white/15 text-white px-4 py-2 text-sm font-medium border border-white/10 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-mint"
+              class="rounded-[3px] bg-white/10 hover:bg-white/15 text-white px-4 py-2 text-sm font-medium border border-white/15 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan"
             >
               Evidence &amp; Citations
             </button>
           </div>
           <p class="text-xs text-[#C6D8E8]">
-            Use <kbd class="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[11px] text-mint">←</kbd> <kbd class="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[11px] text-mint">→</kbd> to switch views
+            Use <kbd class="rounded-[3px] bg-white/10 px-1.5 py-0.5 font-mono text-[11px] text-mint">←</kbd> <kbd class="rounded-[3px] bg-white/10 px-1.5 py-0.5 font-mono text-[11px] text-mint">→</kbd> to switch views
           </p>
         </div>
 
@@ -177,19 +179,19 @@
               type="search"
               id="matrix-search"
               placeholder="Search capability, outcome, or source..."
-              class="w-full rounded-xl bg-white dark:bg-[#162130] text-deep dark:text-white placeholder-[#5B6F82] dark:placeholder-[#9DB3C7] px-3.5 py-2 text-sm border border-white/20 dark:border-steel/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-mint"
+              class="w-full rounded-[3px] bg-white dark:bg-[#162130] text-inkdark dark:text-white placeholder-[#3B4A5E] dark:placeholder-[#9DB3C7] px-3.5 py-2 text-sm border border-uiborder focus:outline-none focus-visible:ring-2 focus-visible:ring-focusring dark:focus-visible:ring-cyan"
             >
           </div>
         </div>
       </header>
 
       <!-- Active Summary Bar -->
-      <div class="no-print mt-4 flex flex-wrap items-center justify-between gap-2 px-1 text-sm text-[#475D73] dark:text-[#A9BDD0]">
+      <div class="no-print mt-4 flex flex-wrap items-center justify-between gap-2 px-1 text-sm text-[#3B4A5E] dark:text-[#A9BDD0]">
         <p id="result-count" aria-live="polite" class="font-medium tabular-nums"></p>
         <button
           type="button"
           id="reset-filters"
-          class="hidden rounded-lg bg-amberwarm text-amberdeep px-3 py-1 text-xs font-semibold hover:bg-[#FCD34D] transition focus:outline-none focus-visible:ring-2 focus-visible:ring-deep"
+          class="hidden rounded-[3px] bg-amberwarm text-amberdeep px-3 py-1 text-xs font-semibold hover:bg-[#FCD34D] transition focus:outline-none focus-visible:ring-2 focus-visible:ring-focusring dark:focus-visible:ring-cyan"
         >
           Reset view
         </button>
@@ -207,34 +209,34 @@
           <div
             id="empty-state"
             hidden
-            class="rounded-2xl bg-white dark:bg-[#162130] border border-[#D4E0EC] dark:border-[#293B52] p-8 text-center"
+            class="rounded-md bg-white dark:bg-[#162130] border border-mint dark:border-uiborder p-8 text-center"
           >
             <p class="text-base font-semibold text-deep dark:text-amberwarm">No matching design decisions found</p>
-            <p class="mt-1 text-sm text-[#4D6378] dark:text-[#B8CAE0]">Clear your search filter or switch back to All Stages.</p>
+            <p class="mt-1 text-sm text-[#3B4A5E] dark:text-[#B8CAE0]">Clear your search filter or switch back to All Stages.</p>
           </div>
 
           <!-- Evidence & Framework Legend -->
-          <section aria-labelledby="key-heading" class="rounded-2xl bg-white dark:bg-[#162130] border border-[#D4E0EC] dark:border-[#293B52] p-5 sm:p-6">
-            <h2 id="key-heading" class="text-base font-bold text-deep dark:text-white">
+          <section aria-labelledby="key-heading" class="rounded-md bg-white dark:bg-[#162130] border border-mint dark:border-uiborder p-5 sm:p-6">
+            <h2 id="key-heading" class="text-base font-semibold text-deep dark:text-white">
               How Evidence Tags Are Organized
             </h2>
-            <p class="mt-1 text-sm text-[#4D6378] dark:text-[#B8CAE0]">
+            <p class="mt-1 text-sm text-[#3B4A5E] dark:text-[#B8CAE0]">
               Tags in the <strong>Evidence &amp; Standards</strong> column connect each product choice to applied learning science or real-world operational standards:
             </p>
             <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div class="rounded-xl bg-icetint dark:bg-[#101926] border border-[#D4E0EC] dark:border-[#293B52] p-4">
-                <span class="inline-flex items-center rounded-lg bg-[#E3ECFF] dark:bg-[#233258] text-[#1E3A8A] dark:text-skytint border border-skytint/50 px-2.5 py-1 text-xs font-semibold">
+              <div class="rounded-md bg-icetint dark:bg-[#101926] border border-uiborder/60 p-4">
+                <span class="inline-flex items-center rounded-[3px] bg-[#EBF1FC] dark:bg-[#202E4A] text-indigodark dark:text-skytint border border-indigo/50 dark:border-skytint/45 px-2.5 py-1 text-xs font-semibold">
                   Learning Science &amp; Design Methods
                 </span>
-                <p class="mt-2.5 text-sm text-[#2B3E50] dark:text-[#DCE8F2] leading-relaxed">
+                <p class="mt-2.5 text-sm text-inkdark dark:text-[#DCE8F2] leading-relaxed">
                   Allen &amp; Sites (2012, SAM); Branch (2009, ADDIE); Gagné et al. (2005); Knowles (1984); Skinner (1954); Mayer (multimedia &amp; cognitive load); Kirkpatrick &amp; Kirkpatrick (2016).
                 </p>
               </div>
-              <div class="rounded-xl bg-[#EEF8F8] dark:bg-[#102229] border border-mint dark:border-oceanslate/60 p-4">
-                <span class="inline-flex items-center rounded-lg bg-mint text-deep border border-steel/40 px-2.5 py-1 text-xs font-semibold">
+              <div class="rounded-md bg-icetint dark:bg-[#102229] border-l-4 border-l-cyan border border-uiborder/60 p-4">
+                <span class="inline-flex items-center rounded-[3px] bg-[#E4F4F4] dark:bg-[#132E36] text-deep dark:text-mint border border-uiborder/60 dark:border-oceanslate px-2.5 py-1 text-xs font-semibold">
                   Industry Standards &amp; Historical Precedent
                 </span>
-                <p class="mt-2.5 text-sm text-[#2B3E50] dark:text-[#DCE8F2] leading-relaxed">
+                <p class="mt-2.5 text-sm text-inkdark dark:text-[#DCE8F2] leading-relaxed">
                   ICAO <em>Annex 10</em> (Vol. II); NATO HQ phonetic alphabet archive (2018); ICAO historical records; Moser (1959); Montross (1956, June, <em>U.S. Naval Institute Proceedings</em>).
                 </p>
               </div>
@@ -248,14 +250,14 @@
           role="tabpanel"
           aria-labelledby="tab-references"
           hidden
-          class="rounded-2xl bg-white dark:bg-[#162130] border border-[#D4E0EC] dark:border-[#293B52] overflow-hidden"
+          class="rounded-md bg-white dark:bg-[#162130] border border-mint dark:border-uiborder overflow-hidden"
         >
-          <div class="border-b border-[#D4E0EC] dark:border-[#293B52] border-l-4 border-l-amberwarm bg-deep text-white px-5 py-4 sm:px-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div class="border-b border-mint dark:border-uiborder border-l-4 border-l-cyan bg-deep text-white px-5 py-4 sm:px-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div>
               <span class="inline-flex items-center rounded-full bg-amberwarm/15 border border-amberwarm/45 px-2.5 py-0.5 text-xs font-semibold text-amberwarm">
                 APA 7th Edition · Hanging Indent
               </span>
-              <h2 class="mt-1.5 text-lg font-bold text-white">
+              <h2 class="mt-1.5 text-lg font-semibold text-white">
                 Supporting Literature, Design Methods &amp; Domain Standards
               </h2>
             </div>
@@ -266,10 +268,10 @@
 
           <div class="p-5 sm:p-7 space-y-8">
             <div>
-              <h3 class="text-xs font-bold uppercase tracking-wider text-oceanslate dark:text-mint pb-2 border-b border-[#E2ECF5] dark:border-[#293B52] mb-4">
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-indigodark dark:text-skytint pb-2 border-b border-mint/70 dark:border-uiborder mb-4">
                 Learning Science &amp; Design Methods
               </h3>
-              <ul id="ref-list-theory" class="apa-hanging-list space-y-4 text-sm text-[#233445] dark:text-[#E2ECF5] leading-relaxed">
+              <ul id="ref-list-theory" class="apa-hanging-list space-y-4 text-sm text-inkdark dark:text-[#E2ECF5] leading-relaxed">
                 <li class="apa-hanging-item">
                   Allen, M., &amp; Sites, R. (2012). <em>Leaving ADDIE for SAM: An agile model for developing the best learning experiences</em>. ASTD Press.
                 </li>
@@ -295,10 +297,10 @@
             </div>
 
             <div class="pt-2">
-              <h3 class="text-xs font-bold uppercase tracking-wider text-oceanslate dark:text-mint pb-2 border-b border-[#E2ECF5] dark:border-[#293B52] mb-4">
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-indigodark dark:text-skytint pb-2 border-b border-mint/70 dark:border-uiborder mb-4">
                 Industry Standards &amp; Historical Precedent
               </h3>
-              <ul id="ref-list-domain" class="apa-hanging-list space-y-4 text-sm text-[#233445] dark:text-[#E2ECF5] leading-relaxed">
+              <ul id="ref-list-domain" class="apa-hanging-list space-y-4 text-sm text-inkdark dark:text-[#E2ECF5] leading-relaxed">
                 <li class="apa-hanging-item">
                   International Civil Aviation Organization. (2016). <em>Aeronautical telecommunications: Vol. II. Communication procedures including those with PANS status</em> (Annex 10 to the Convention on International Civil Aviation, 7th ed.). ICAO.
                 </li>
@@ -413,7 +415,7 @@
                 { label: 'Allen & Sites (2012) · SAM', kind: 'theory' },
                 { label: 'Branch (2009) · ADDIE', kind: 'theory' }
               ],
-              detail: 'Engineered with iterative SAM prototyping and persistent LMS state (`suspend_data`) for seamless recovery.'
+              detail: 'Engineered with iterative SAM prototyping and persistent LMS state (suspend_data) for seamless recovery.'
             }
           ]
         },
@@ -497,14 +499,14 @@
         tabMatrixBtn.setAttribute('aria-selected', isMatrix ? 'true' : 'false');
         tabMatrixBtn.setAttribute('tabindex', isMatrix ? '0' : '-1');
         tabMatrixBtn.className = isMatrix
-          ? 'rounded-xl bg-mint text-deep px-4 py-2 text-sm font-semibold shadow-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-white'
-          : 'rounded-xl bg-white/10 hover:bg-white/15 text-white px-4 py-2 text-sm font-medium border border-white/10 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-mint';
+          ? 'rounded-[3px] bg-indigo text-white px-4 py-2 text-sm font-semibold shadow-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan'
+          : 'rounded-[3px] bg-white/10 hover:bg-white/15 text-white px-4 py-2 text-sm font-medium border border-white/15 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan';
 
         tabReferencesBtn.setAttribute('aria-selected', !isMatrix ? 'true' : 'false');
         tabReferencesBtn.setAttribute('tabindex', !isMatrix ? '0' : '-1');
         tabReferencesBtn.className = !isMatrix
-          ? 'rounded-xl bg-mint text-deep px-4 py-2 text-sm font-semibold shadow-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-white'
-          : 'rounded-xl bg-white/10 hover:bg-white/15 text-white px-4 py-2 text-sm font-medium border border-white/10 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-mint';
+          ? 'rounded-[3px] bg-indigo text-white px-4 py-2 text-sm font-semibold shadow-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan'
+          : 'rounded-[3px] bg-white/10 hover:bg-white/15 text-white px-4 py-2 text-sm font-medium border border-white/15 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan';
 
         panelMatrixEl.hidden = !isMatrix;
         panelReferencesEl.hidden = isMatrix;
@@ -547,8 +549,8 @@
           var selected = activePhase === phase;
           btn.setAttribute('aria-pressed', selected ? 'true' : 'false');
           btn.className = selected
-            ? 'rounded-xl bg-mint text-deep px-3.5 py-2 text-xs sm:text-sm font-semibold shadow-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-white'
-            : 'rounded-xl bg-white/10 hover:bg-white/15 text-white px-3.5 py-2 text-xs sm:text-sm font-medium border border-white/10 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-mint';
+            ? 'rounded-[3px] bg-indigo text-white px-3.5 py-2 text-xs sm:text-sm font-semibold shadow-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan'
+            : 'rounded-[3px] bg-white/10 hover:bg-white/15 text-white px-3.5 py-2 text-xs sm:text-sm font-medium border border-white/15 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan';
           btn.textContent = phase === 'All' ? 'All Stages' : phase;
           btn.addEventListener('click', function () {
             activePhase = phase;
@@ -575,8 +577,8 @@
         var span = document.createElement('span');
         var isTheory = tag.kind === 'theory';
         span.className = isTheory
-          ? 'inline-flex items-center rounded-lg bg-[#EBF1FC] dark:bg-[#202E4A] text-[#1D356B] dark:text-skytint border border-skytint/45 px-2.5 py-1 text-xs font-medium'
-          : 'inline-flex items-center rounded-lg bg-[#E4F4F4] dark:bg-[#132E36] text-deep dark:text-mint border border-mint/80 dark:border-oceanslate px-2.5 py-1 text-xs font-medium';
+          ? 'inline-flex items-center rounded-[3px] bg-[#EBF1FC] dark:bg-[#202E4A] text-indigodark dark:text-skytint border border-indigo/50 dark:border-skytint/45 px-2.5 py-1 text-xs font-medium'
+          : 'inline-flex items-center rounded-[3px] bg-[#E4F4F4] dark:bg-[#132E36] text-deep dark:text-mint border border-uiborder/50 dark:border-oceanslate px-2.5 py-1 text-xs font-medium';
         span.textContent = tag.label;
         return span;
       }
@@ -600,7 +602,7 @@
         details.className = 'mt-2.5 group';
 
         var summary = document.createElement('summary');
-        summary.className = 'inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-oceanslate dark:text-amberwarm hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-oceanslate dark:focus-visible:ring-amberwarm rounded-md py-0.5';
+        summary.className = 'inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-indigodark dark:text-amberwarm hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-focusring dark:focus-visible:ring-cyan rounded-[3px] py-0.5';
 
         var label = document.createElement('span');
         label.textContent = 'Implementation note';
@@ -609,7 +611,7 @@
         summary.appendChild(label);
 
         var body = document.createElement('p');
-        body.className = 'mt-1.5 rounded-lg bg-icetint dark:bg-[#101926] border-l-2 border-oceanslate dark:border-amberwarm px-3 py-2 text-xs text-[#2B3E50] dark:text-[#DCE8F2] leading-relaxed';
+        body.className = 'mt-1.5 rounded-[3px] bg-icetint dark:bg-[#101926] border-l-4 border-l-cyan px-3 py-2 text-xs text-inkdark dark:text-[#DCE8F2] leading-relaxed';
         body.textContent = item.detail;
 
         details.appendChild(summary);
@@ -640,17 +642,17 @@
           visibleCount += filteredItems.length;
 
           var section = document.createElement('section');
-          section.className = 'rounded-2xl bg-white dark:bg-[#162130] border border-[#D4E0EC] dark:border-[#293B52] overflow-hidden';
+          section.className = 'rounded-md bg-white dark:bg-[#162130] border border-mint dark:border-uiborder overflow-hidden';
 
           var head = document.createElement('div');
-          head.className = 'border-b border-[#D4E0EC] dark:border-[#293B52] border-l-4 border-l-mint bg-[#F8FBFE] dark:bg-[#1B283A] px-5 py-4 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1.5';
+          head.className = 'border-b border-mint dark:border-uiborder border-l-4 border-l-cyan bg-icetint dark:bg-[#1B283A] px-5 py-4 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1.5';
 
           var h2 = document.createElement('h2');
-          h2.className = 'text-base sm:text-lg font-bold text-deep dark:text-white';
+          h2.className = 'text-base sm:text-lg font-semibold text-deep dark:text-white';
           h2.textContent = group.phase;
 
           var sub = document.createElement('p');
-          sub.className = 'text-xs sm:text-sm text-[#4D6378] dark:text-[#B8CAE0]';
+          sub.className = 'text-xs sm:text-sm text-[#3B4A5E] dark:text-[#B8CAE0]';
           sub.textContent = group.subtitle;
 
           head.appendChild(h2);
@@ -665,7 +667,7 @@
           table.className = 'w-full text-left border-collapse';
 
           var thead = document.createElement('thead');
-          thead.className = 'bg-icetint dark:bg-[#101926] text-[11px] font-bold uppercase tracking-wider text-[#3C5266] dark:text-[#9FB5C9] border-b border-[#D4E0EC] dark:border-[#293B52]';
+          thead.className = 'bg-icetint dark:bg-[#101926] text-[11px] font-semibold uppercase tracking-wider text-[#3B4A5E] dark:text-[#9FB5C9] border-b border-uiborder/60 dark:border-uiborder';
           var trHead = document.createElement('tr');
 
           var cols = [
@@ -684,7 +686,7 @@
           table.appendChild(thead);
 
           var tbody = document.createElement('tbody');
-          tbody.className = 'divide-y divide-[#E4ECF3] dark:divide-[#243449] text-sm';
+          tbody.className = 'divide-y divide-mint/60 dark:divide-uiborder/60 text-sm';
 
           filteredItems.forEach(function (item) {
             var tr = document.createElement('tr');
@@ -697,14 +699,14 @@
             featTitle.textContent = item.feature;
 
             var micro = document.createElement('div');
-            micro.className = 'mt-1.5 inline-block rounded-md bg-icetint dark:bg-[#101926] px-2 py-0.5 text-xs font-medium text-[#465E73] dark:text-[#A9BDD0] tabular-nums';
+            micro.className = 'mt-1.5 inline-block rounded-[3px] bg-icetint dark:bg-[#101926] px-2 py-0.5 text-xs font-medium text-[#3B4A5E] dark:text-[#A9BDD0] tabular-nums';
             micro.textContent = item.micro;
 
             tdFeat.appendChild(featTitle);
             tdFeat.appendChild(micro);
 
             var tdPurpose = document.createElement('td');
-            tdPurpose.className = 'px-5 py-4 text-[#233445] dark:text-[#E2ECF5] leading-relaxed';
+            tdPurpose.className = 'px-5 py-4 text-inkdark dark:text-[#E2ECF5] leading-relaxed';
             var pText = document.createElement('p');
             pText.textContent = item.purpose;
             tdPurpose.appendChild(pText);
@@ -731,7 +733,7 @@
 
           // Mobile Cards (below md)
           var mobileList = document.createElement('div');
-          mobileList.className = 'md:hidden divide-y divide-[#E4ECF3] dark:divide-[#243449]';
+          mobileList.className = 'md:hidden divide-y divide-mint/60 dark:divide-uiborder/60';
 
           filteredItems.forEach(function (item) {
             var card = document.createElement('article');
@@ -742,11 +744,11 @@
             mTitle.textContent = item.feature;
 
             var mMicro = document.createElement('p');
-            mMicro.className = 'inline-block rounded-md bg-icetint dark:bg-[#101926] px-2 py-0.5 text-xs font-medium text-[#465E73] dark:text-[#A9BDD0] tabular-nums';
+            mMicro.className = 'inline-block rounded-[3px] bg-icetint dark:bg-[#101926] px-2 py-0.5 text-xs font-medium text-[#3B4A5E] dark:text-[#A9BDD0] tabular-nums';
             mMicro.textContent = item.micro;
 
             var mPurpose = document.createElement('p');
-            mPurpose.className = 'text-sm text-[#233445] dark:text-[#E2ECF5] leading-relaxed';
+            mPurpose.className = 'text-sm text-inkdark dark:text-[#E2ECF5] leading-relaxed';
             mPurpose.textContent = item.purpose;
 
             var mTags = document.createElement('div');
