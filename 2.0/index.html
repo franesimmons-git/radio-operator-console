@@ -4,633 +4,626 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Aviation and Tactical Communications: Radio Operator Procedures and the NATO Phonetic Alphabet</title>
-    <!-- SCORM tracking layer: must load before any SCORM.* calls run -->
+    <!-- SCORM tracking layer -->
     <script src="SCORM_API_wrapper.js"></script>
-    <!-- Tailwind CSS for modern layout structure -->
-    <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
-        
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #0f172a;
-            color: #f8fafc;
+        /* ---- Design tokens ------------------------------------------------- */
+        :root {
+            /* Core Document Colors, "Blue Warm" theme */
+            --bg: #FFFFFF;            /* Light 1 — page canvas */
+            --panel: #F2F6FA;         /* Light 2 — secondary blocks, containers */
+            --panel-raised: #E7EEF6; /* derived: a touch darker than Light 2, for raised controls */
+            --border: #A8DADC;       /* Accent 6 — framework lines / low-contrast boundaries, per spec */
+            --ink: #000000;          /* Dark 1 — body text */
+            --ink-heading: #253141;  /* Dark 2 — headings, titles */
+            --ink-dim: #5B6B7A;      /* not in the brand spec — derived muted tone for secondary text */
+
+            /* Accent Palette — decorative/brand only, never used for pass/fail meaning */
+            --blue: #4B67D6;         /* Accent 1 — primary actions */
+            --blue-secondary: #4392F1; /* Accent 2 — supporting UI */
+            --focus: #00B4D8;        /* Accent 3 — focus rings, "distinct visual pop" per spec */
+            --accent5: #70A1FF;      /* Accent 5 — subtle hover tint */
+            --link: #2A6F97;         /* hlink */
+
+            /* Functional status colors — independent of the brand palette by design:
+               these carry pass/caution/fail meaning in the simulator and are not
+               decorative, so they stay outside the Accent system. */
+            --green: #4F9D69;
+            --amber: #D98E3B;
+            --red: #C1443C;
         }
-        .mono {
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--ink);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Reserved for real data readouts only (callsigns, timers) — not UI chrome */
+        .readout {
             font-family: 'JetBrains Mono', monospace;
         }
 
-        .glow-green {
-            box-shadow: 0 0 15px rgba(34, 197, 94, 0.2);
+        /* ---- Header / progress ---------------------------------------------- */
+        header {
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
         }
-        .glow-amber {
-            box-shadow: 0 0 15px rgba(245, 158, 11, 0.2);
-        }
-        .glow-red {
-            box-shadow: 0 0 15px rgba(239, 68, 68, 0.2);
-        }
-        /* Custom scrollbar for control panels */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #1e293b;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #475569;
 
-            border-radius: 3px;
+        .course-title {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--ink-heading);
         }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #64748b;
+
+        .progress {
+            display: flex;
+            gap: 0.4rem;
         }
+
+        .progress .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--border);
+            transition: background 0.2s ease;
+        }
+
+        .progress .dot.done { background: var(--blue); }
+        .progress .dot.current { background: var(--ink); }
+
+        .reference-btn {
+            background: rgba(67,146,241,0.12);
+            border: 1px solid var(--blue-secondary);
+            color: var(--blue-secondary);
+            font-weight: 500;
+            font-size: 0.85rem;
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .reference-btn:hover { background: rgba(67,146,241,0.22); }
+        .reference-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+        /* ---- Main event screen ------------------------------------------------ */
+        main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 3rem 1.5rem;
+        }
+
+        .event-screen {
+            width: 100%;
+            max-width: 720px;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .event-label {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin: 0;
+            color: var(--ink-heading);
+        }
+
+        .event-instruction {
+            font-size: 1rem;
+            color: var(--ink-dim);
+            margin: 0;
+            line-height: 1.5;
+        }
+
+        .event-content {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 2rem;
+            min-height: 260px;
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            justify-content: flex-start;
+            gap: 1.5rem;
+            color: var(--ink-dim);
+        }
+
+        .event-content > p:only-child {
+            margin: auto 0;
+            text-align: center;
+        }
+
+        /* ---- Footer nav --------------------------------------------------- */
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+        }
+
+        button.nav {
+            font-size: 0.9rem;
+            font-weight: 500;
+            padding: 0.6rem 1.3rem;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 1px solid var(--border);
+            background: var(--panel-raised);
+            color: var(--ink);
+        }
+
+        button.nav:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+        button.nav:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        button.nav.primary {
+            background: var(--blue);
+            border-color: var(--blue);
+            color: #FFFFFF;
+        }
+
+        /* ---- Reference drawer ------------------------------------------------ */
+        .drawer-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+            z-index: 40;
+        }
+
+        .drawer-overlay.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .drawer {
+            position: fixed;
+            top: 0;
+            right: 0;
+            height: 100%;
+            width: min(360px, 90vw);
+            background: var(--panel);
+            border-left: 1px solid var(--border);
+            padding: 1.5rem;
+            transform: translateX(100%);
+            transition: transform 0.25s ease;
+            z-index: 41;
+            overflow-y: auto;
+        }
+
+        .drawer.open { transform: translateX(0); }
+
+        .drawer h2 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin: 0 0 1rem;
+            color: var(--ink-heading);
+        }
+
+        .drawer-close {
+            background: transparent;
+            border: none;
+            color: var(--ink-dim);
+            font-size: 0.85rem;
+            cursor: pointer;
+            float: right;
+        }
+
+        .drawer table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-bottom: 1rem; }
+        .drawer td { padding: 0.3rem 0; border-bottom: 1px solid var(--border); }
+        .drawer td:last-child { text-align: right; color: var(--ink-dim); }
+
+        /* ---- Simulator (Event 6) ------------------------------------------- */
+        .sim-console {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .sim-screen {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.25rem;
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            transition: border-color 0.2s ease, background 0.2s ease;
+        }
+
+        .sim-screen.state-success { border-color: var(--green); background: rgba(79,157,105,0.15); }
+        .sim-screen.state-clipped { border-color: var(--amber); background: rgba(217,142,59,0.15); }
+        .sim-screen.state-error   { border-color: var(--red);   background: rgba(193,68,60,0.15); }
+
+        .sim-status-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            color: var(--ink-dim);
+        }
+
+        .sim-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ink-dim); display: inline-block; margin-right: 0.4rem; }
+        .sim-dot.ready   { background: var(--ink-dim); }
+        .sim-dot.live    { background: var(--blue); }
+        .sim-dot.success { background: var(--green); }
+        .sim-dot.clipped { background: var(--amber); }
+        .sim-dot.error   { background: var(--red); }
+
+        .sim-readout { text-align: center; }
+        .sim-readout .label { font-size: 0.7rem; color: var(--ink-dim); text-transform: none; }
+        .sim-readout .value { font-size: 1.5rem; font-weight: 600; margin-top: 0.2rem; }
+
+        .sim-feedback {
+            background: var(--panel-raised);
+            border-radius: 6px;
+            padding: 0.6rem 0.8rem;
+            font-size: 0.85rem;
+            color: var(--ink-dim);
+        }
+
+        .sim-controls {
+            display: grid;
+            grid-template-columns: 1fr 2fr 1fr;
+            gap: 0.6rem;
+        }
+
+        .sim-controls button {
+            border: 1px solid var(--border);
+            background: var(--panel-raised);
+            color: var(--ink);
+            border-radius: 8px;
+            padding: 0.7rem;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+
+        .sim-controls .ptt {
+            background: var(--blue);
+            border-color: var(--blue);
+            color: #FFFFFF;
+            font-weight: 600;
+        }
+
+        .sim-profiles {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.6rem;
+        }
+
+        .sim-profiles button {
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--ink-dim);
+            border-radius: 8px;
+            padding: 0.6rem;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+
+        .sim-profiles button.p-success { border-color: var(--green); color: var(--green); }
+        .sim-profiles button.p-clipped { border-color: var(--amber); color: var(--amber); }
+        .sim-profiles button.p-error   { border-color: var(--red);   color: var(--red); }
+
+        .assess-check { margin-bottom: 0.75rem; }
+        .assess-check b { color: var(--ink); }
+
+        audio { width: 100%; }
     </style>
 </head>
-<body class="min-h-screen flex flex-col antialiased selection:bg-teal-500 selection:text-slate-900">
+<body>
 
-    <!-- Header Grid & Administrative Meta Block -->
-    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-50 px-6 py-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-        <div>
-            <div class="flex items-center gap-3">
-                <span class="p-2 bg-teal-500/10 rounded-lg text-teal-400 border border-teal-500/20">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 11-3-3 3 3 0 013 3z"/>
-                    </svg>
-                </span>
-                <div>
-
-                    <h1 class="text-xl font-bold tracking-tight text-white flex items-center gap-2">
-                        Aviation and Tactical Communications: Radio Operator Procedures and the NATO Phonetic Alphabet
-                    </h1>
-                    <p class="text-xs text-slate-400 mt-0.5">
-                        Course Unit Sandbox: Radio Operator Procedures & NATO Phonetic Alphabet
-                    </p>
-                </div>
-            </div>
-        </div>
-        <div class="flex flex-wrap items-center gap-3 text-xs bg-slate-950 p-2.5 rounded-lg border border-slate-800 mono">
-            <div><span class="text-slate-500">DESIGNER:</span> <span class="text-teal-400 font-medium">Fran Simmons</span></div>
-            <div class="text-slate-700">|</div>
-            <div><span class="text-slate-500">COURSE:</span> <span class="text-slate-300">UMGC LDTC 600</span></div>
-            <div class="text-slate-700">|</div>
-            <div><span class="text-slate-500">EVAL DATE:</span> <span class="text-slate-300">8/24/2026</span></div>
-        </div>
+    <header>
+        <span class="course-title">Aviation &amp; Tactical Communications</span>
+        <div class="progress" id="progress-dots" aria-hidden="true"></div>
+        <button class="reference-btn" onclick="openReference()">Reference</button>
     </header>
 
-    <!-- Main Multi-Column Split Workspace -->
-
-    <main class="flex-1 grid grid-cols-1 xl:grid-cols-12 overflow-hidden">
-        
-        <!-- Left Panel: Behavioral Architecture & Free Trial Stack Setup (5 cols) -->
-        <section class="xl:col-span-5 border-r border-slate-800 bg-slate-900/30 p-6 overflow-y-auto space-y-6">
-            <div class="flex justify-between items-center">
-                <h2 class="text-sm font-semibold tracking-wider uppercase text-slate-400 flex items-center gap-2">
-                    <svg class="w-4 h-4 text-teal-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
-                    </svg>
-                    Behavioral Conditioning Stack
-                </h2>
-                <span class="px-2 py-0.5 text-[10px] uppercase font-bold tracking-widest bg-teal-500/10 text-teal-400 rounded-full border border-teal-500/20">
-                    Framework Model
-                </span>
-            </div>
-
-            <!-- The "Free Trial Stack" Diagnostic Control Panel -->
-            <div class="bg-slate-950 rounded-xl border border-slate-800 overflow-hidden shadow-xl">
-                <div class="bg-slate-900/50 p-4 border-b border-slate-800 flex justify-between items-center">
-
-                    <div>
-                        <h3 class="text-sm font-semibold text-white flex items-center gap-2">
-                            <span>Free Trial Stack Analyzer</span>
-                        </h3>
-                        <p class="text-xs text-slate-400 mt-0.5">Test real behavioral loops and responses before sandbox commitment</p>
-                    </div>
-                    <span class="animate-pulse flex h-2 w-2 rounded-full bg-emerald-400"></span>
-                </div>
-                
-                <!-- Stack Layers View -->
-                <div class="p-4 space-y-3">
-                    <!-- Layer 1: Antecedent -->
-                    <div id="stack-antecedent" class="p-3 bg-slate-900 rounded-lg border border-slate-800 transition-all duration-300">
-                        <div class="flex justify-between items-start">
-                            <span class="px-1.5 py-0.5 text-[10px] font-bold bg-blue-500/10 text-blue-400 rounded uppercase tracking-wider mono">1. Antecedent Stimulus</span>
-                            <span class="text-xs text-slate-500">Environment</span>
-                        </div>
-                        <p class="text-xs text-slate-300 mt-2 font-medium">Unread operational message grid ("A935-B") paired with 60% ambient cockpit background jet roar.</p>
-                    </div>
-
-
-                    <!-- Layer 2: Desired Response -->
-                    <div id="stack-response" class="p-3 bg-slate-900 rounded-lg border border-slate-800 transition-all duration-300">
-                        <div class="flex justify-between items-start">
-                            <span class="px-1.5 py-0.5 text-[10px] font-bold bg-purple-500/10 text-purple-400 rounded uppercase tracking-wider mono">2. Expected Response</span>
-                            <span class="text-xs text-slate-500">Latency &lt; 3s</span>
-                        </div>
-                        <p class="text-xs text-slate-300 mt-2 font-medium">Hold PTT → Wait 1s buffer → Articulate: <span class="text-purple-400 font-semibold">"Alfa Niner Tree Fife Bravo, OVER"</span> → Instantly release.</p>
-                    </div>
-
-                    <!-- Layer 3: Operant Consequence -->
-                    <div id="stack-consequence" class="p-3 bg-slate-900 rounded-lg border border-slate-800 transition-all duration-300">
-                        <div class="flex justify-between items-start">
-                            <span class="px-1.5 py-0.5 text-[10px] font-bold bg-amber-500/10 text-amber-400 rounded uppercase tracking-wider mono">3. Reinforcement Contingency</span>
-                            <span id="current-consequence-badge" class="text-xs text-amber-400 font-semibold uppercase tracking-wider mono">Awaiting Run</span>
-                        </div>
-                        <p id="current-consequence-text" class="text-xs text-slate-400 mt-2 italic">Select a simulated outcome profile in the simulator right to run a contingency test window.</p>
-                    </div>
-                </div>
-
-
-                <!-- Fast Profile Trial Run Triggers -->
-                <div class="p-4 bg-slate-900/60 border-t border-slate-800 grid grid-cols-3 gap-2">
-                    <button onclick="triggerStackProfile('success')" class="px-2 py-2 bg-emerald-950/40 text-emerald-400 border border-emerald-800/60 rounded-md text-xs font-medium hover:bg-emerald-900/40 transition flex flex-col items-center gap-1">
-                        <span>Profile Alpha</span>
-                        <span class="text-[10px] opacity-75 font-normal">Flawless Pass</span>
-                    </button>
-                    <button onclick="triggerStackProfile('clipped')" class="px-2 py-2 bg-amber-950/40 text-amber-400 border border-amber-800/60 rounded-md text-xs font-medium hover:bg-amber-900/40 transition flex flex-col items-center gap-1">
-                        <span>Profile Bravo</span>
-                        <span class="text-[10px] opacity-75 font-normal">Clipped PTT</span>
-                    </button>
-                    <button onclick="triggerStackProfile('error')" class="px-2 py-2 bg-rose-950/40 text-rose-400 border border-rose-800/60 rounded-md text-xs font-medium hover:bg-rose-900/40 transition flex flex-col items-center gap-1">
-                        <span>Profile Charlie</span>
-                        <span class="text-[10px] opacity-75 font-normal">Wrong Phonetics</span>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Command Phonetic Matrix Guide (Content Matrix Event 4) -->
-            <div class="space-y-3">
-
-                <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-                    <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
-                    </svg>
-                    NATO Command Matrix Modifications
-                </h3>
-                <div class="grid grid-cols-2 gap-2 text-xs">
-                    <div class="p-2.5 bg-slate-950 rounded-lg border border-slate-800/80">
-                        <span class="text-slate-500 font-medium">Critical Characters</span>
-                        <div class="mt-1 space-y-1 mono text-slate-300">
-                            <div class="flex justify-between"><span>A</span><span class="text-teal-400">Alfa</span></div>
-                            <div class="flex justify-between"><span>B</span><span class="text-teal-400">Bravo</span></div>
-                            <div class="flex justify-between"><span>C</span><span class="text-teal-400">Charlie</span></div>
-                            <div class="flex justify-between"><span>J</span><span class="text-teal-400">Juliett</span></div>
-                        </div>
-                    </div>
-                    <div class="p-2.5 bg-slate-950 rounded-lg border border-slate-800/80">
-                        <span class="text-slate-500 font-medium">Military Numbers</span>
-                        <div class="mt-1 space-y-1 mono text-slate-300">
-
-                            <div class="flex justify-between"><span>3</span><span class="text-amber-400">Tree</span></div>
-                            <div class="flex justify-between"><span>4</span><span class="text-amber-400">Fower</span></div>
-                            <div class="flex justify-between"><span>5</span><span class="text-amber-400">Fife</span></div>
-                            <div class="flex justify-between"><span>9</span><span class="text-amber-400">Niner</span></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Behaviorist Conditioning Rules Summary Mapping -->
-            <div class="bg-slate-900/60 rounded-xl p-4 border border-slate-800 text-xs space-y-3">
-                <h3 class="font-semibold text-slate-300">Operant Mechanisms Applied</h3>
-                <div class="space-y-2.5 text-slate-400">
-                    <div class="flex gap-2">
-                        <span class="text-emerald-400 font-bold">Positive:</span>
-                        <p>Solid green screen transformation + <span class="mono text-slate-200">"ROGER, OUT"</span> audio reinforcement to unlock target channel immediately.</p>
-                    </div>
-                    <div class="flex gap-2">
-                        <span class="text-amber-400 font-bold">Negative:</span>
-
-                        <p>Removing the structural loop stress & persistent failure metrics ("75% effective", "50% effective") once correctness is reached.</p>
-                    </div>
-                    <div class="flex gap-2">
-                        <span class="text-rose-400 font-bold">Extinction:</span>
-                        <p>Forcing an automated channel drop, issuing low warning tones, and displaying failure markers at exact point of physical variance.</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Right Panel: Desktop Simulator Widget & Gagne's Nine Events Workflow Track (7 cols) -->
-        <section class="xl:col-span-7 p-6 overflow-y-auto space-y-6 flex flex-col justify-between">
-            
-            <!-- Top Segment: Interactive Desktop Simulator (The Core Example Workflow Visualized) -->
-            <div>
-                <div class="flex justify-between items-center mb-3">
-                    <h2 class="text-sm font-semibold tracking-wider uppercase text-slate-400 flex items-center gap-2">
-                        <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
-
-                        </svg>
-                        Interactive Communication Console Simulator
-                    </h2>
-                    <span class="px-2 py-0.5 text-[10px] tracking-wider mono text-slate-400 bg-slate-950 rounded border border-slate-800">
-                        Lesson Target: A935-B
-                    </span>
-                </div>
-
-                <!-- Simulated Interface Screen Matrix -->
-                <div class="bg-slate-950 border border-slate-800 rounded-xl p-5 shadow-inner flex flex-col gap-4 relative">
-                    
-                    <!-- Internal CRT Style Visual Readout Terminal -->
-                    <div id="sim-screen" class="bg-slate-900 border border-slate-800 rounded-lg p-4 min-h-[140px] flex flex-col justify-between transition-all duration-300">
-                        <div class="flex justify-between items-start text-xs border-b border-slate-800/60 pb-2">
-                            <div class="flex items-center gap-2">
-                                <span id="status-indicator-dot" class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-                                <span id="status-indicator-text" class="mono text-amber-500 uppercase tracking-wider font-semibold">Ready - Waiting Transmission</span>
-                            </div>
-                            <div class="mono text-slate-500" id="efficiency-metric">EFFECTIVENESS: 100%</div>
-
-                        </div>
-
-                        <!-- Main Screen Display Text Output Grid -->
-                        <div class="my-3 text-center">
-                            <div class="text-[10px] text-slate-500 tracking-widest uppercase mono">Target Coordinate/Hull String</div>
-                            <div class="text-2xl font-bold tracking-widest text-slate-100 mt-1 mono" id="target-string-display">A935-B</div>
-                            <div class="text-xs text-slate-400 italic mt-1 font-mono hidden" id="prompter-overlay-text">Script: Alfa Niner Tree Fife Bravo</div>
-                        </div>
-
-                        <!-- Live Console Message Box Terminal System -->
-                        <div class="bg-slate-950/80 rounded p-2 border border-slate-900 min-h-[40px] flex items-center justify-between">
-                            <p id="terminal-feedback" class="text-xs font-mono text-slate-400 w-full">
-                                SYSTEM READY. Press and hold the PTT button, or run a profile trial.
-                            </p>
-                            <span id="terminal-secondary" class="text-[10px] font-mono text-slate-600 shrink-0"></span>
-                        </div>
-                    </div>
-
-                    <!-- Physical Operator Interactive Controls Row -->
-
-                    <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
-                        <!-- Toggle Prompter Aid -->
-                        <div class="md:col-span-3">
-                            <button onclick="togglePrompter()" class="w-full text-center px-3 py-2 bg-slate-900 hover:bg-slate-800 border border-slate-800 rounded-lg text-xs font-medium text-slate-300 transition flex items-center justify-center gap-1.5 shadow-sm">
-                                <svg class="w-3.5 h-3.5 text-teal-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
-                                </svg>
-                                Toggle Prompt
-                            </button>
-                        </div>
-                        
-                        <!-- Main Master Action Trigger Panel -->
-                        <div class="md:col-span-6">
-                            <button 
-                                id="ptt-btn"
-                                onmousedown="startPTT()" 
-                                onmouseup="endPTT()" 
-                                onmouseleave="cancelPTT()"
-
-                                class="w-full text-center py-3 bg-teal-600 hover:bg-teal-500 active:bg-teal-700 text-slate-950 font-bold text-xs uppercase tracking-widest rounded-lg shadow-lg border border-teal-400/30 transition-all select-none flex items-center justify-center gap-2">
-                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                                    <path fill-rule="evenodd" d="M7 4a3 3 0 016 0v4a3 3 0 11-6 0V4zm4 10.93A7.001 7.001 0 0017 8a1 1 0 10-2 0A5 5 0 015 8a1 1 0 00-2 0 7.001 7.001 0 006 6.93V17H6a1 1 0 100 2h8a1 1 0 100-2h-3v-2.07z" clip-rule="evenodd"/>
-                                </svg>
-                                Hold Push-To-Talk (PTT)
-                            </button>
-                        </div>
-
-                        <!-- Reset / Alternative Scenario Trigger -->
-                        <div class="md:col-span-3">
-                            <button onclick="resetConsole()" class="w-full text-center px-3 py-2 bg-slate-900 hover:bg-slate-800 border border-slate-800 rounded-lg text-xs font-medium text-slate-400 transition flex items-center justify-center gap-1.5">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.253 8H18"/>
-                                </svg>
-                                Clear Panel
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-
-            <!-- Bottom Segment: Gagne's Nine Events of Instruction Matrix Tracker Accordion -->
-            <div class="mt-4 flex-1">
-                <div class="flex justify-between items-center mb-3">
-                    <h2 class="text-sm font-semibold tracking-wider uppercase text-slate-400 flex items-center gap-2">
-                        <svg class="w-4 h-4 text-teal-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
-                        </svg>
-                        Gagné's Nine Events Delivery Roadmap
-                    </h2>
-                    <span class="text-xs text-slate-500 font-medium">Click to navigate lesson events</span>
-                </div>
-
-                <!-- Event Accordion/Stack Loop Container -->
-                <div class="space-y-2 border border-slate-800 bg-slate-950 p-3 rounded-xl max-h-[380px] overflow-y-auto">
-                    
-                    <!-- Event 1 -->
-                    <div class="border border-slate-800 bg-slate-900/50 rounded-lg overflow-hidden">
-
-                        <button onclick="toggleEventSection(1)" class="w-full text-left px-4 py-2.5 flex justify-between items-center bg-slate-900 hover:bg-slate-800 transition">
-                            <span class="text-xs font-semibold text-slate-200"><span class="text-teal-400 mono mr-2">E1.</span>Gain Attention</span>
-                            <span class="text-[10px] px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20 font-medium uppercase tracking-wider">Immersive Shock</span>
-                        </button>
-                        <div id="event-desc-1" class="hidden p-4 bg-slate-950/40 text-xs text-slate-300 border-t border-slate-800/80 space-y-1">
-                            <p class="font-medium text-white">Scenario Trigger:</p>
-                            <p class="text-slate-400 italic">Pitch-black UI screen initialization accompanied by intense screaming engine background static. Audio intercom cuts in: "Mayday, Mayday, this is Medevac chopper... [heavy static distortion]... we need immediate evac at grid zone P... B... C... Three… Nine…" System drops connection.</p>
-                            <p class="text-[10px] text-slate-500 mt-2">Provides the baseline structural realization of alphabet ambiguity pitfalls.</p>
-                        </div>
-                    </div>
-
-                    <!-- Event 2 -->
-                    <div class="border border-slate-800 bg-slate-900/50 rounded-lg overflow-hidden">
-                        <button onclick="toggleEventSection(2)" class="w-full text-left px-4 py-2.5 flex justify-between items-center bg-slate-900 hover:bg-slate-800 transition">
-                            <span class="text-xs font-semibold text-slate-200"><span class="text-teal-400 mono mr-2">E2.</span>Inform Learners of Objectives</span>
-                            <span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-400 font-medium uppercase tracking-wider">Target Criteria</span>
-                        </button>
-                        <div id="event-desc-2" class="hidden p-4 bg-slate-950/40 text-xs text-slate-300 border-t border-slate-800/80">
-                            <p class="text-slate-400">Audio explicit brief specifies: "By the completion of this 45-minute online module, you will flawlessly transmit and copy 5 alphanumeric aircraft identifiers and tactical coordinates under operational distortion noise profile boundaries. 100% accuracy required."</p>
-
-                        </div>
-                    </div>
-
-                    <!-- Event 3 -->
-                    <div class="border border-slate-800 bg-slate-900/50 rounded-lg overflow-hidden">
-                        <button onclick="toggleEventSection(3)" class="w-full text-left px-4 py-2.5 flex justify-between items-center bg-slate-900 hover:bg-slate-800 transition">
-                            <span class="text-xs font-semibold text-slate-200"><span class="text-teal-400 mono mr-2">E3.</span>Stimulate Recall of Prior Learning</span>
-                            <span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-400 font-medium uppercase tracking-wider">2-Min Static Challenge</span>
-                        </button>
-                        <div id="event-desc-3" class="hidden p-4 bg-slate-950/40 text-xs text-slate-300 border-t border-slate-800/80">
-                            <p class="text-slate-400">Trainees complete an auditory baseline check: Clicking sounds for similar phonetics (M/N, B/D, P/T) running beneath 60% channel degradation, forcing immediate cognitive connection to physical errors discovered in professional operation histories.</p>
-                        </div>
-                    </div>
-
-                    <!-- Event 4 -->
-                    <div class="border border-slate-800 bg-slate-900/50 rounded-lg overflow-hidden">
-                        <button onclick="toggleEventSection(4)" class="w-full text-left px-4 py-2.5 flex justify-between items-center bg-slate-900 hover:bg-slate-800 transition">
-                            <span class="text-xs font-semibold text-slate-200"><span class="text-teal-400 mono mr-2">E4.</span>Present the Content</span>
-                            <span class="text-[10px] px-2 py-0.5 rounded bg-teal-500/10 text-teal-400 border border-teal-500/20 font-medium uppercase tracking-wider">Command Matrix</span>
-
-                        </button>
-                        <div id="event-desc-4" class="hidden p-4 bg-slate-950/40 text-xs text-slate-300 border-t border-slate-800/80">
-                            <p class="text-slate-400">Interactive display presents official substitute terminology vectors (Alfa, Juliett) to remove cultural pronunciation variations, paired with military specific structural adjustments (<span class="mono text-teal-400">Tree, Fower, Fife, Niner</span>) and the absolute mechanical PTT rule chain layout.</p>
-                        </div>
-                    </div>
-
-                    <!-- Event 5 -->
-                    <div class="border border-slate-800 bg-slate-900/50 rounded-lg overflow-hidden">
-                        <button onclick="toggleEventSection(5)" class="w-full text-left px-4 py-2.5 flex justify-between items-center bg-slate-900 hover:bg-slate-800 transition">
-                            <span class="text-xs font-semibold text-slate-200"><span class="text-teal-400 mono mr-2">E5.</span>Provide Learning Guidance</span>
-                            <span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-400 font-medium uppercase tracking-wider">Scaffold Levels</span>
-                        </button>
-                        <div id="event-desc-5" class="hidden p-4 bg-slate-950/40 text-xs text-slate-300 border-t border-slate-800/80">
-                            <p class="text-slate-400">Visual procedural modeling maps target path code "D359-N". Scaffolds are layered actively: Low-readiness operators gain access to a text Prompter script mask, while high-readiness operators introduce variable noise overlay components manually.</p>
-                        </div>
-                    </div>
-
-                    <!-- Event 6 -->
-                    <div class="border border-slate-800 bg-slate-900/50 rounded-lg overflow-hidden">
-
-                        <button onclick="toggleEventSection(6)" class="w-full text-left px-4 py-2.5 flex justify-between items-center bg-slate-900 hover:bg-slate-800 transition">
-                            <span class="text-xs font-semibold text-slate-200"><span class="text-teal-400 mono mr-2">E6.</span>Elicit Performance (Practice)</span>
-                            <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-medium uppercase tracking-wider">Active Widget Run</span>
-                        </button>
-                        <div id="event-desc-6" class="hidden p-4 bg-slate-950/40 text-xs text-slate-300 border-t border-slate-800/80">
-                            <p class="text-slate-400">Trainees launch the communications module engine sandbox to execute 10 unique randomized alphanumeric transmissions, mastering muscle patterns via holding down keys, logging inputs, and reading grid values correctly.</p>
-                        </div>
-                    </div>
-
-                    <!-- Event 7 -->
-                    <div class="border border-slate-800 bg-slate-900/50 rounded-lg overflow-hidden">
-                        <button onclick="toggleEventSection(7)" class="w-full text-left px-4 py-2.5 flex justify-between items-center bg-slate-900 hover:bg-slate-800 transition">
-                            <span class="text-xs font-semibold text-slate-200"><span class="text-teal-400 mono mr-2">E7.</span>Provide Feedback</span>
-                            <span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-400 font-medium uppercase tracking-wider">Real-Time Vectors</span>
-                        </button>
-                        <div id="event-desc-7" class="hidden p-4 bg-slate-950/40 text-xs text-slate-300 border-t border-slate-800/80">
-                            <p class="text-slate-400">Automated performance validation evaluation tracking logs metrics instantly. Precise structural faults (e.g. word clipping windows or phonetic choices) highlight instantly in bright alert crimson to break non-standard habit retention loops.</p>
-                        </div>
-                    </div>
-
-
-                    <!-- Event 8 -->
-                    <div class="border border-slate-800 bg-slate-900/50 rounded-lg overflow-hidden">
-                        <button onclick="toggleEventSection(8)" class="w-full text-left px-4 py-2.5 flex justify-between items-center bg-slate-900 hover:bg-slate-800 transition">
-                            <span class="text-xs font-semibold text-slate-200"><span class="text-teal-400 mono mr-2">E8.</span>Assess Performance</span>
-                            <span class="text-[10px] px-2 py-0.5 rounded bg-rose-500/10 text-rose-400 border border-rose-500/20 font-medium uppercase tracking-wider">Dual Certification</span>
-                        </button>
-                        <div id="event-desc-8" class="hidden p-4 bg-slate-950/40 text-xs text-slate-300 border-t border-slate-800/80 space-y-1">
-                            <p><span class="text-slate-400 font-bold">Check 1 (Decoding/Copying):</span> Type incoming static-heavy raw phonetic traffic string directly into logs ("Echo Fife Tree Alfa" → E53A).</p>
-                            <p><span class="text-slate-400 font-bold">Check 2 (Encoding/Transmitting):</span> Read emergency tail code label "A932-B" and issue flawless vocal radiotelephone formatting structure on initialization.</p>
-                        </div>
-                    </div>
-
-                    <!-- Event 9 -->
-                    <div class="border border-slate-800 bg-slate-900/50 rounded-lg overflow-hidden">
-                        <button onclick="toggleEventSection(9)" class="w-full text-left px-4 py-2.5 flex justify-between items-center bg-slate-900 hover:bg-slate-800 transition">
-                            <span class="text-xs font-semibold text-slate-200"><span class="text-teal-400 mono mr-2">E9.</span>Enhance Retention and Transfer</span>
-                            <span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-400 font-medium uppercase tracking-wider">Mobile Ext</span>
-                        </button>
-                        <div id="event-desc-9" class="hidden p-4 bg-slate-950/40 text-xs text-slate-300 border-t border-slate-800/80">
-
-                            <p class="text-slate-400">Operators capture a modular QR terminal component to access a mobile flashcard system. Encouraged to translate real-world items (civilian vehicle license plates, server inventory bar tags) into NATO syntax parameters until latency indicators fall below 1s.</p>
-                        </div>
-                    </div>
-
-                </div>
-            </div>
-        </section>
+    <main>
+        <div class="event-screen">
+            <h1 class="event-label" id="event-label">Gain attention</h1>
+            <p class="event-instruction" id="event-instruction">
+                Listen to the incoming transmission, then continue.
+            </p>
+            <div class="event-content" id="event-content"></div>
+        </div>
     </main>
 
-    <!-- App JavaScript Logic Engines -->
+    <footer>
+        <button class="nav" id="back-btn" onclick="goBack()">Back</button>
+        <button class="nav primary" id="next-btn" onclick="goNext()">Next</button>
+    </footer>
+
+    <div class="drawer-overlay" id="drawer-overlay" onclick="closeReference()"></div>
+    <div class="drawer" id="drawer" aria-hidden="true">
+        <button class="drawer-close" onclick="closeReference()">Close</button>
+        <h2>Critical characters</h2>
+        <table>
+            <tr><td>A</td><td>Alfa</td></tr>
+            <tr><td>B</td><td>Bravo</td></tr>
+            <tr><td>C</td><td>Charlie</td></tr>
+            <tr><td>J</td><td>Juliett</td></tr>
+        </table>
+        <h2>Military numbers</h2>
+        <table>
+            <tr><td>3</td><td>Tree</td></tr>
+            <tr><td>4</td><td>Fower</td></tr>
+            <tr><td>5</td><td>Fife</td></tr>
+            <tr><td>9</td><td>Niner</td></tr>
+        </table>
+        <h2>PTT rule</h2>
+        <p style="color: var(--ink-dim); font-size: 0.9rem;">
+            Hold PTT → wait 1 second → speak call sign and message → release PTT.
+        </p>
+    </div>
+
     <script>
-        // Core state values for simulation interactions
-        let holdsSpacebar = false;
+        // Each event: title shown in the header, a plain-language instruction,
+        // and the content HTML for that screen. Event 6 additionally hosts the
+        // live PTT simulator (wired up after render, since it's interactive).
+        const events = [
+            {
+                title: "Gain attention",
+                instruction: "Press play and listen to the incoming transmission.",
+                content: `
+                    <div style="width:100%; text-align:center;">
+                        <audio controls src="mayday_intro.mp3"></audio>
+                        <p style="margin-top:1.5rem; color:var(--ink-dim); font-style:italic;">
+                            "Mayday, Mayday, this is Medevac chopper... [heavy static]... we need immediate
+                            evac at grid zone P... B... C... Three... Nine..." — transmission drops.
+                        </p>
+                        <p style="margin-top:1rem; color:var(--ink-dim); font-size:0.85rem;">
+                            Did the pilot say Zone B, C, D, P, or T? Standard letters sound alike under
+                            static — that ambiguity is what this course solves.
+                        </p>
+                    </div>`
+            },
+            {
+                title: "Learning objectives",
+                instruction: "Read what you'll be able to do by the end of this module.",
+                content: `<p>By the end of this 45-minute module, you will transmit and copy five
+                    alphanumeric aircraft identifiers and tactical coordinates under simulated
+                    operational noise, with 100% accuracy on the final check.</p>`
+            },
+            {
+                title: "Recall prior learning",
+                instruction: "Think about letters that sound alike over a bad connection.",
+                content: `<p>Standard letters like M/N, B/D, and P/T sound nearly identical under
+                    radio static. That's the exact weakness the phonetic alphabet was built to fix —
+                    keep that in mind as you learn the substitute words next.</p>`
+            },
+            {
+                title: "Present the content",
+                instruction: "Learn the substitute words and the PTT rule before practicing.",
+                content: `<p>The NATO phonetic alphabet replaces ambiguous letters with distinct words
+                    (Alfa, Juliett), and military radio uses modified numbers (Tree, Fower, Fife, Niner)
+                    to avoid confusion. Open the Reference panel any time to check these.
+                    The mechanical rule: hold PTT → wait 1 second → speak → release.</p>
+                    <p><a href="nato_phonetic_reference.pdf" download style="color:var(--blue-secondary); font-weight:500;">
+                        Download the full phonetic alphabet & numbers reference (PDF)</a></p>`
+            },
+            {
+                title: "Learning guidance",
+                instruction: "See the procedure modeled, then try just the timing rule yourself.",
+                content: `
+                    <p>Target code <strong>D359-N</strong>: PTT is held, a 1-second buffer fills,
+                    then: "Tower, this is Rider One, Delta Tree Fife Niner November, OVER" — then release.</p>
+                    <div class="sim-console">
+                        <p style="color:var(--ink-dim); font-size:0.85rem; margin:0;">Now you try — just the timing, nothing else. Hold for a full second before releasing.</p>
+                        <div class="sim-screen" id="mini-screen">
+                            <div class="sim-status-row">
+                                <span><span class="sim-dot ready" id="mini-dot"></span><span id="mini-status">Ready</span></span>
+                            </div>
+                            <div class="sim-feedback"><span id="mini-feedback">Press and hold the button for at least 1 second, then let go.</span></div>
+                        </div>
+                        <div class="sim-controls" style="grid-template-columns: 1fr;">
+                            <button class="ptt" onmousedown="startMiniPTT()" onmouseup="endMiniPTT()" onmouseleave="cancelMiniPTT()">Hold push-to-talk</button>
+                        </div>
+                    </div>`
+            },
+            {
+                title: "Practice",
+                instruction: "Hold the PTT button for at least 1 second, then release, to transmit.",
+                content: `
+                    <div class="sim-console">
+                        <div class="sim-screen" id="sim-screen">
+                            <div class="sim-status-row">
+                                <span><span class="sim-dot ready" id="status-indicator-dot"></span><span id="status-indicator-text">Ready — waiting transmission</span></span>
+                                <span id="efficiency-metric">Effectiveness: 100%</span>
+                            </div>
+                            <div class="sim-readout">
+                                <div class="label">Target coordinate / hull string</div>
+                                <div class="value" id="target-string-display">A935-B</div>
+                                <div class="label" id="prompter-overlay-text" style="display:none;">Script: Alfa Niner Tree Fife Bravo</div>
+                            </div>
+                            <div class="sim-feedback">
+                                <span id="terminal-feedback">System ready. Press and hold the PTT button, or run a profile trial.</span>
+                            </div>
+                        </div>
+                        <div class="sim-controls">
+                            <button onclick="togglePrompter()">Toggle prompt</button>
+                            <button class="ptt" id="ptt-btn" onmousedown="startPTT()" onmouseup="endPTT()" onmouseleave="cancelPTT()">Hold push-to-talk</button>
+                            <button onclick="resetConsole()">Clear panel</button>
+                        </div>
+                        <div class="sim-profiles">
+                            <button class="p-success" onclick="triggerStackProfile('success')">Profile Alpha — flawless</button>
+                            <button class="p-clipped" onclick="triggerStackProfile('clipped')">Profile Bravo — clipped</button>
+                            <button class="p-error" onclick="triggerStackProfile('error')">Profile Charlie — wrong phonetics</button>
+                        </div>
+                    </div>`
+            },
+            {
+                title: "Feedback",
+                instruction: "Feedback appears live in the simulator as you transmit.",
+                content: `<p>Correct timing and phonetics turn the console green with a "communications
+                    clear" reply. Clipped or non-standard transmissions highlight the exact failure —
+                    a dropped channel, a low warning tone, and a plain description of what went wrong —
+                    so you can retry immediately.</p>`
+            },
+            {
+                title: "Assess performance",
+                instruction: "Two checks, both required: copying and transmitting.",
+                content: `
+                    <div style="text-align:left; width:100%;">
+                        <div class="assess-check"><b>Check 1 — Copying:</b> hear "Echo Fife Tree Alfa" and log the four-character identifier (E53A).</div>
+                        <div class="assess-check"><b>Check 2 — Transmitting:</b> read tail code "A932-B" and transmit it flawlessly on the first attempt.</div>
+                        <p style="color:var(--ink-dim); font-size:0.85rem;">Both checks use the simulator from the practice screen.</p>
+                    </div>`
+            },
+            {
+                title: "Retention and transfer",
+                instruction: "Take the practice beyond this course.",
+                content: `<p>Scan the QR code to get a mobile flashcard tool, and practice translating
+                    everyday items — license plates, equipment serial numbers — into NATO phonetics
+                    until your response time drops below 1 second.</p>`
+            }
+        ];
+
+        let currentEvent = 0;
         let pressTimeStart = 0;
         let showsPrompter = false;
-        let testProfileAttempts = 0;
 
-        // Establish the SCORM session as soon as the page is ready.
-        // (SCORM_API_wrapper.js also auto-commits/terminates on tab close
-        // as a safety net, so a missed clean quit() won't lose progress.)
-        window.addEventListener('load', function () {
-            pipwerks.SCORM.init();
-        });
+        function renderProgress() {
+            const dotsEl = document.getElementById('progress-dots');
+            dotsEl.innerHTML = events.map((_, i) => {
+                const cls = i < currentEvent ? 'done' : (i === currentEvent ? 'current' : '');
+                return `<span class="dot ${cls}"></span>`;
+            }).join('');
+        }
 
-        // Toggle visibility state across Gagne roadmap panel blocks
-        function toggleEventSection(eventId) {
+        function renderEvent() {
+            const ev = events[currentEvent];
+            document.getElementById('event-label').textContent = ev.title;
+            document.getElementById('event-instruction').textContent = ev.instruction;
+            document.getElementById('event-content').innerHTML = ev.content;
+            document.getElementById('back-btn').disabled = (currentEvent === 0);
+            document.getElementById('next-btn').textContent = (currentEvent === events.length - 1) ? 'Finish' : 'Next';
+            renderProgress();
+        }
 
-            const block = document.getElementById(`event-desc-${eventId}`);
-            if(block.classList.contains('hidden')) {
-                block.classList.remove('hidden');
-            } else {
-                block.classList.add('hidden');
+        function goNext() {
+            if (currentEvent < events.length - 1) {
+                currentEvent++;
+                renderEvent();
             }
         }
 
-        // Toggle Prompter Aid Overlay Tool
+        function goBack() {
+            if (currentEvent > 0) {
+                currentEvent--;
+                renderEvent();
+            }
+        }
+
+        function openReference() {
+            document.getElementById('drawer').classList.add('open');
+            document.getElementById('drawer-overlay').classList.add('open');
+        }
+
+        function closeReference() {
+            document.getElementById('drawer').classList.remove('open');
+            document.getElementById('drawer-overlay').classList.remove('open');
+        }
+
+        // ---- Simulator (lives on the Practice screen; elements are re-created
+        // each time that screen renders, so these functions look them up fresh) ----
+
         function togglePrompter() {
             showsPrompter = !showsPrompter;
-            const textEl = document.getElementById('prompter-overlay-text');
-            if(showsPrompter) {
-                textEl.classList.remove('hidden');
-            } else {
-                textEl.classList.add('hidden');
-            }
+            const el = document.getElementById('prompter-overlay-text');
+            if (el) el.style.display = showsPrompter ? 'block' : 'none';
         }
 
-
-        // Reset the interface to original baseline parameters
         function resetConsole() {
             const screen = document.getElementById('sim-screen');
-            const dot = document.getElementById('status-indicator-dot');
-            const statusText = document.getElementById('status-indicator-text');
-            const metric = document.getElementById('efficiency-metric');
-            const feedback = document.getElementById('terminal-feedback');
-            const secondText = document.getElementById('terminal-secondary');
-            
-            screen.className = "bg-slate-900 border border-slate-800 rounded-lg p-4 min-h-[140px] flex flex-col justify-between transition-all duration-300";
-            dot.className = "w-2 h-2 rounded-full bg-amber-500 animate-pulse";
-            statusText.className = "mono text-amber-500 uppercase tracking-wider font-semibold";
-            statusText.innerText = "Ready - Waiting Transmission";
-            metric.innerText = "EFFECTIVENESS: 100%";
-            feedback.className = "text-xs font-mono text-slate-400 w-full";
-            feedback.innerText = "SYSTEM READY. Press and hold the PTT button, or run a profile trial.";
-            secondText.innerText = "";
-            
-            // Reset visual diagnostic stack layers highlights
-
-            document.getElementById('stack-antecedent').className = "p-3 bg-slate-900 rounded-lg border border-slate-800 transition-all duration-300";
-            document.getElementById('stack-response').className = "p-3 bg-slate-900 rounded-lg border border-slate-800 transition-all duration-300";
-            document.getElementById('stack-consequence').className = "p-3 bg-slate-900 rounded-lg border border-slate-800 transition-all duration-300";
-            document.getElementById('current-consequence-badge').innerText = "Awaiting Run";
-            document.getElementById('current-consequence-badge').className = "text-xs text-slate-500 font-semibold uppercase tracking-wider mono";
-            document.getElementById('current-consequence-text').innerText = "Select a simulated outcome profile in the simulator right to run a contingency test window.";
+            if (!screen) return;
+            screen.className = 'sim-screen';
+            document.getElementById('status-indicator-dot').className = 'sim-dot ready';
+            document.getElementById('status-indicator-text').textContent = 'Ready — waiting transmission';
+            document.getElementById('efficiency-metric').textContent = 'Effectiveness: 100%';
+            document.getElementById('terminal-feedback').textContent = 'System ready. Press and hold the PTT button, or run a profile trial.';
         }
 
-        // Handle physical PTT down-press behavior actions
         function startPTT() {
             pressTimeStart = Date.now();
-            const statusText = document.getElementById('status-indicator-text');
             const dot = document.getElementById('status-indicator-dot');
+            const statusText = document.getElementById('status-indicator-text');
             const feedback = document.getElementById('terminal-feedback');
-            
-            dot.className = "w-2 h-2 rounded-full bg-blue-500 animate-ping";
-            statusText.className = "mono text-blue-400 uppercase tracking-wider font-semibold";
-            statusText.innerText = "TRANSMITTING... HOLD PTT";
-            feedback.innerText = "Channel opened. Buffering 1-second audio buffer marker timing loop...";
-
+            if (!dot) return;
+            dot.className = 'sim-dot live';
+            statusText.textContent = 'Transmitting... hold PTT';
+            feedback.textContent = 'Channel opened. Buffering 1-second timing window...';
         }
 
-        // Handle physical PTT release behavior validations
         function endPTT() {
             const elapsedSeconds = (Date.now() - pressTimeStart) / 1000;
-            
-            // If release occurs too quickly, fail immediate buffer parameter threshold
             if (elapsedSeconds < 1.0) {
                 applyProfileOutcome('clipped');
             } else {
-                // If held over 1 second, assume user completed transmission accurately
                 applyProfileOutcome('success');
             }
         }
 
         function cancelPTT() {
-            // Mouse left the PTT button mid-hold: return the console to ready
-            // state instead of leaving it stuck showing "TRANSMITTING..."
             const dot = document.getElementById('status-indicator-dot');
-            const statusText = document.getElementById('status-indicator-text');
-            const feedback = document.getElementById('terminal-feedback');
-
-            dot.className = "w-2 h-2 rounded-full bg-amber-500 animate-pulse";
-            statusText.className = "mono text-amber-500 uppercase tracking-wider font-semibold";
-            statusText.innerText = "Ready - Waiting Transmission";
-            feedback.innerText = "Transmission cancelled (PTT released off-target). Press and hold the PTT button to try again.";
+            if (!dot) return;
+            dot.className = 'sim-dot ready';
+            document.getElementById('status-indicator-text').textContent = 'Ready — waiting transmission';
+            document.getElementById('terminal-feedback').textContent = 'Transmission cancelled (PTT released off-target). Try again.';
             pressTimeStart = 0;
         }
 
-
-        // Trigger behavior response profiles from left side testing block
         function triggerStackProfile(profileKey) {
             applyProfileOutcome(profileKey);
         }
 
-        // Execute precise script rendering of Behaviorist responses based on evaluation inputs
         function applyProfileOutcome(type) {
             const screen = document.getElementById('sim-screen');
+            if (!screen) return;
             const dot = document.getElementById('status-indicator-dot');
             const statusText = document.getElementById('status-indicator-text');
             const metric = document.getElementById('efficiency-metric');
             const feedback = document.getElementById('terminal-feedback');
-            const secondText = document.getElementById('terminal-secondary');
-            
-            // Left stack elements references
-            const antL = document.getElementById('stack-antecedent');
-            const respL = document.getElementById('stack-response');
-            const consL = document.getElementById('stack-consequence');
-            const consB = document.getElementById('current-consequence-badge');
-
-            const consT = document.getElementById('current-consequence-text');
 
             if (type === 'success') {
-                // Perfect implementation: Positive Reinforcement Vector Trigger
-                screen.className = "bg-emerald-950/40 border border-emerald-500/50 rounded-lg p-4 min-h-[140px] flex flex-col justify-between transition-all duration-300 glow-green";
-                dot.className = "w-2 h-2 rounded-full bg-emerald-400";
-                statusText.className = "mono text-emerald-400 uppercase tracking-wider font-semibold";
-                statusText.innerText = "COMMUNICATIONS CLEAR";
-                metric.innerText = "EFFECTIVENESS: 100%";
-                feedback.className = "text-xs font-mono text-emerald-300 w-full font-bold";
-                feedback.innerText = "AUTOMATED OVERWATCH LOG: \"ROGER, OUT.\" Channel state verification verified.";
-                secondText.innerText = "PASS";
-                secondText.className = "text-[10px] font-mono text-emerald-400 font-bold shrink-0";
-
-                // Map highlights back to left stack view
-                antL.className = "p-3 bg-slate-900/40 rounded-lg border border-slate-800 text-slate-500";
-                respL.className = "p-3 bg-emerald-950/30 rounded-lg border border-emerald-900/60 text-emerald-300";
-                consL.className = "p-3 bg-emerald-950/30 rounded-lg border border-emerald-900/60";
-                consB.innerText = "POSITIVE REINFORCEMENT";
-
-                consB.className = "text-xs text-emerald-400 font-bold uppercase tracking-wider mono";
-                consT.innerText = "Console screen changed from blinking amber to solid green. Automation server responds with clear authorization signal.";
-                
+                screen.className = 'sim-screen state-success';
+                dot.className = 'sim-dot success';
+                statusText.textContent = 'Communications clear';
+                metric.textContent = 'Effectiveness: 100%';
+                feedback.textContent = '"ROGER, OUT." Channel state verified.';
             } else if (type === 'clipped') {
-                // Timing variation rule breach: Extinction / Punishment Protocol Layer
-                screen.className = "bg-rose-950/40 border border-rose-500/50 rounded-lg p-4 min-h-[140px] flex flex-col justify-between transition-all duration-300 glow-red";
-                dot.className = "w-2 h-2 rounded-full bg-rose-500";
-                statusText.className = "mono text-rose-400 uppercase tracking-wider font-semibold";
-                statusText.innerText = "TRANSMISSION UNINTELLIGIBLE";
-                metric.innerText = "EFFECTIVENESS: 75%";
-                feedback.className = "text-xs font-mono text-rose-300 w-full";
-                feedback.innerText = "ERROR: Word clipped. Ensure PTT is depressed for 1 full second before speaking call sign. Re-transmit code.";
-                secondText.innerText = "FAIL";
-                secondText.className = "text-[10px] font-mono text-rose-400 font-bold shrink-0";
-
-                // Map highlights back to left stack view
-                antL.className = "p-3 bg-slate-900/40 rounded-lg border border-slate-800 text-slate-500";
-                respL.className = "p-3 bg-rose-950/30 rounded-lg border border-rose-900/60 text-rose-300";
-                consL.className = "p-3 bg-rose-950/30 rounded-lg border border-rose-900/60";
-
-                consB.innerText = "PUNISHMENT / EXTINCTION";
-                consB.className = "text-xs text-rose-400 font-bold uppercase tracking-wider mono";
-                consT.innerText = "Channel dropped immediately. Low-frequency feedback warning buzz emitted. System requests user click re-try button trigger.";
-
+                screen.className = 'sim-screen state-clipped';
+                dot.className = 'sim-dot clipped';
+                statusText.textContent = 'Transmission unintelligible';
+                metric.textContent = 'Effectiveness: 75%';
+                feedback.textContent = 'Word clipped. Hold PTT for 1 full second before speaking. Re-transmit.';
             } else if (type === 'error') {
-                // Non-standard articulation phrase used: Negative Reinforcement Warning Sequence
-                screen.className = "bg-amber-950/40 border border-amber-500/50 rounded-lg p-4 min-h-[140px] flex flex-col justify-between transition-all duration-300 glow-amber";
-                dot.className = "w-2 h-2 rounded-full bg-amber-400";
-                statusText.className = "mono text-amber-400 uppercase tracking-wider font-semibold";
-                statusText.innerText = "SAY AGAIN? UNCLEAR";
-                metric.innerText = "EFFECTIVENESS: 50%";
-                feedback.className = "text-xs font-mono text-amber-300 w-full";
-                feedback.innerText = "CRITICAL PATH CRITERIA VARIANCE: Non-standard character substitute detected. Do not use conversational aliases.";
-                secondText.innerText = "RETRY";
-                secondText.className = "text-[10px] font-mono text-amber-400 font-bold shrink-0";
-
-                // Map highlights back to left stack view
-                antL.className = "p-3 bg-slate-900/40 rounded-lg border border-slate-800 text-slate-500";
-                respL.className = "p-3 bg-amber-950/30 rounded-lg border border-amber-900/60 text-amber-300";
-
-                consL.className = "p-3 bg-amber-950/30 rounded-lg border border-amber-900/60";
-                consB.innerText = "NEGATIVE REINFORCEMENT LOOP";
-                consB.className = "text-xs text-amber-400 font-bold uppercase tracking-wider mono";
-                consT.innerText = "Persistent flashing efficiency notices drop level indicator score down. Attaining correct formulation path drops task stress.";
+                screen.className = 'sim-screen state-error';
+                dot.className = 'sim-dot error';
+                statusText.textContent = 'Say again? Unclear';
+                metric.textContent = 'Effectiveness: 50%';
+                feedback.textContent = 'Non-standard phonetic detected. Do not use conversational aliases.';
             }
 
-            // --- Demo-level SCORM reporting -----------------------------
-            // These three canned profiles are a placeholder for real
-            // per-attempt scoring. When the simulator is rebuilt to check
-            // actual randomized encode/decode input, replace this block
-            // with scoring driven by that real evaluation logic.
-            testProfileAttempts++;
+            // Demo-level SCORM reporting — placeholder until real per-attempt
+            // scoring is built against actual randomized encode/decode input.
             if (type === 'success') {
                 pipwerks.SCORM.set('cmi.core.score.raw', '100');
                 pipwerks.SCORM.set('cmi.core.lesson_status', 'completed');
@@ -639,8 +632,52 @@
             }
             pipwerks.SCORM.save();
         }
+
+        // ---- Mini PTT-timing widget (Event 5 — ungraded, timing rule only) ----
+
+        let miniPressStart = 0;
+
+        function startMiniPTT() {
+            miniPressStart = Date.now();
+            const dot = document.getElementById('mini-dot');
+            if (!dot) return;
+            dot.className = 'sim-dot live';
+            document.getElementById('mini-status').textContent = 'Transmitting... hold PTT';
+            document.getElementById('mini-feedback').textContent = 'Buffering 1-second timing window...';
+        }
+
+        function endMiniPTT() {
+            const elapsed = (Date.now() - miniPressStart) / 1000;
+            const screen = document.getElementById('mini-screen');
+            const dot = document.getElementById('mini-dot');
+            if (!screen) return;
+            if (elapsed < 1.0) {
+                screen.className = 'sim-screen state-clipped';
+                dot.className = 'sim-dot clipped';
+                document.getElementById('mini-status').textContent = 'Too quick';
+                document.getElementById('mini-feedback').textContent = 'Released after ' + elapsed.toFixed(2) + 's — hold a full second before releasing. Try again.';
+            } else {
+                screen.className = 'sim-screen state-success';
+                dot.className = 'sim-dot success';
+                document.getElementById('mini-status').textContent = 'Good timing';
+                document.getElementById('mini-feedback').textContent = 'Held for ' + elapsed.toFixed(2) + 's — that\'s the rule. Ready for full practice next.';
+            }
+        }
+
+        function cancelMiniPTT() {
+            const dot = document.getElementById('mini-dot');
+            if (!dot) return;
+            dot.className = 'sim-dot ready';
+            document.getElementById('mini-status').textContent = 'Ready';
+            document.getElementById('mini-feedback').textContent = 'Press and hold the button for at least 1 second, then let go.';
+            document.getElementById('mini-screen').className = 'sim-screen';
+        }
+
+        renderEvent();
+
+        window.addEventListener('load', function () {
+            pipwerks.SCORM.init();
+        });
     </script>
 </body>
 </html>
-
-
