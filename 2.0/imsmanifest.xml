@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest identifier="AI_Generated_Course_Manifest" version="1.1"
+          xmlns="http://www.imsproject.org/xsd/imscp_rootv1p1p2"
+          xmlns:adlcp="http://www.adlnet.org/xsd/adlcp_rootv1p2"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://www.imsproject.org/xsd/imscp_rootv1p1p2 imscp_rootv1p1p2.xsd
+                              http://www.adlnet.org/xsd/adlcp_rootv1p2 adlcp_rootv1p2.xsd">
+  <metadata>
+    <schema>ADL SCORM</schema>
+    <schemaversion>1.2</schemaversion>
+  </metadata>
+  <organizations default="AI_Course_Org">
+    <organization identifier="AI_Course_Org">
+      <title>Aviation and Tactical Communications: Radio Operator Procedures and the NATO Phonetic Alphabet</title>
+      <item identifier="Lesson_Item_01" identifierref="Resource_Main_HTML">
+        <title>Start Module</title>
+      </item>
+    </organization>
+  </organizations>
+  <resources>
+    <resource identifier="Resource_Main_HTML" type="webcontent" adlcp:scormtype="sco" href="index.html">
+      <file href="index.html"/>
+      <file href="SCORM_API_wrapper.js"/>
+      <file href="imsmanifest.xml"/>
+    </resource>
+  </resources>
+</manifest>
